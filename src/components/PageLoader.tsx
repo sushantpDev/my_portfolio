@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import { Monogram3D } from './Monogram3D';
 
@@ -16,11 +16,17 @@ export const PageLoader: React.FC<PageLoaderProps> = ({ onReveal, onComplete }) 
   const [phase, setPhase] = useState<Phase>('counting');
   const [target, setTarget] = useState({ left: 75, top: 30, size: 1.24 / 4.2, baseScale: 1 });
 
+  // Keep latest callbacks in refs so parent re-renders NEVER restart the loader
+  const onRevealRef = useRef(onReveal);
+  const onCompleteRef = useRef(onComplete);
+  onRevealRef.current = onReveal;
+  onCompleteRef.current = onComplete;
+
   useEffect(() => {
     const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (prefersReduced) {
-      onReveal();
-      onComplete();
+      onRevealRef.current();
+      onCompleteRef.current();
       return;
     }
 
@@ -46,7 +52,9 @@ export const PageLoader: React.FC<PageLoaderProps> = ({ onReveal, onComplete }) 
     let rafId = 0;
     const timeouts: number[] = [];
 
+    let cancelled = false;
     const frame = (now: number) => {
+      if (cancelled) return;
       const t = Math.min(1, (now - startTime) / countDuration);
       // Matches video curve: 005 → 019 → 042 → 075 → 085 → 098 → 100
       const eased = 1 - Math.pow(1 - t, 2.25);
@@ -57,31 +65,33 @@ export const PageLoader: React.FC<PageLoaderProps> = ({ onReveal, onComplete }) 
         rafId = requestAnimationFrame(frame);
       } else {
         // 00:14.500: counter & LOADING fade out; logo does a full 3D spin turning white → cobalt-indigo
-        timeouts.push(window.setTimeout(() => setPhase('spinCobalt'), 150));
+        timeouts.push(window.setTimeout(() => !cancelled && setPhase('spinCobalt'), 150));
         // 00:15.200: front-facing silver-white settle beat
-        timeouts.push(window.setTimeout(() => setPhase('settleSilver'), 760));
+        timeouts.push(window.setTimeout(() => !cancelled && setPhase('settleSilver'), 760));
         // 00:15.500: cobalt circle iris expands from center + logo angles 3D sideways & flies to top-left
-        timeouts.push(window.setTimeout(() => setPhase('iris'), 1020));
+        timeouts.push(window.setTimeout(() => !cancelled && setPhase('iris'), 1020));
         // 00:16.500: trigger underlying hero/nav entrance & fade cobalt overlay away
         timeouts.push(
           window.setTimeout(() => {
+            if (cancelled) return;
             setPhase('reveal');
-            onReveal();
+            onRevealRef.current();
           }, 1800),
         );
         // Unmount loader once curtain fade completes
-        timeouts.push(window.setTimeout(() => onComplete(), 2380));
+        timeouts.push(window.setTimeout(() => !cancelled && onCompleteRef.current(), 2380));
       }
     };
 
     rafId = requestAnimationFrame(frame);
 
     return () => {
+      cancelled = true;
       cancelAnimationFrame(rafId);
       timeouts.forEach((id) => window.clearTimeout(id));
       document.body.style.overflow = prevOverflow;
     };
-  }, [onReveal, onComplete]);
+  }, []);
 
   const isCounting = phase === 'counting';
   const isCobalt = phase === 'spinCobalt';

@@ -1,64 +1,148 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { PORTFOLIO } from '../data/portfolio';
 import { RollingText } from './RollingText';
-import { Monogram3D } from './Monogram3D';
+import { Monogram3D, lerpColor } from './Monogram3D';
 
 const clamp = (v: number, min = 0, max = 1) => Math.max(min, Math.min(max, v));
 const easeInOutCubic = (t: number) =>
   t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 
 export const Navbar: React.FC<{ ready?: boolean }> = ({ ready = true }) => {
   const location = useLocation();
   const navigate = useNavigate();
-  const [scrollY, setScrollY] = useState(0);
-  const [idleSpin, setIdleSpin] = useState(0);
-  const [viewport, setViewport] = useState({ w: 1280, h: 720 });
   const [quickOpen, setQuickOpen] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [dockMode, setDockMode] = useState<'header' | 'docked' | 'footer'>('header');
 
-  // Subtle periodic 3D idle spin on the monogram when resting in the navbar (matches video)
-  useEffect(() => {
-    if (!ready) return;
-    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (prefersReduced) return;
-
-    const triggerSpin = () => {
-      if (window.scrollY < 40) {
-        setIdleSpin((prev) => prev + 360);
-      }
-    };
-
-    const first = window.setTimeout(triggerSpin, 1400);
-    const loop = window.setInterval(triggerSpin, 5200);
-    return () => {
-      window.clearTimeout(first);
-      window.clearInterval(loop);
-    };
-  }, [ready]);
-
-  useEffect(() => {
-    const updateSize = () => setViewport({ w: window.innerWidth, h: window.innerHeight });
-    const onScroll = () => {
-      const y = window.scrollY;
-      setScrollY(y);
-      if (y < 240) setQuickOpen(false);
-    };
-    updateSize();
-    onScroll();
-    window.addEventListener('resize', updateSize, { passive: true });
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => {
-      window.removeEventListener('resize', updateSize);
-      window.removeEventListener('scroll', onScroll);
-    };
-  }, []);
+  const dockRef = useRef<HTMLDivElement>(null);
+  const logoRef = useRef<HTMLDivElement>(null);
+  const dockModeRef = useRef<'header' | 'docked' | 'footer'>('header');
 
   useEffect(() => {
     setDrawerOpen(false);
     setQuickOpen(false);
   }, [location.pathname]);
+
+  // GPU-composited 60/120fps scroll + idle spin loop — zero React re-renders per scroll frame
+  useEffect(() => {
+    if (!ready || drawerOpen) return;
+    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    let rafId = 0;
+    let initialized = false;
+    let curX = 0;
+    let curY = 0;
+    let curScale = 1;
+    let curRotY = 0;
+    let curRotX = 0;
+    let curMorph = 0;
+
+    // Gentle periodic 360° idle spin when resting at top of page
+    let idleSpinTarget = 0;
+    let idleSpinCurrent = 0;
+
+    const triggerIdleSpin = () => {
+      if (!prefersReduced && window.scrollY < 40) {
+        idleSpinTarget += 360;
+      }
+    };
+    const firstSpin = window.setTimeout(triggerIdleSpin, 1400);
+    const spinLoop = window.setInterval(triggerIdleSpin, 5200);
+
+    const frame = () => {
+      const dockEl = dockRef.current;
+      const logoEl = logoRef.current;
+      if (dockEl && logoEl) {
+        const w = window.innerWidth;
+        const h = window.innerHeight;
+        const scrollY = window.scrollY;
+        const docHeight = document.documentElement.scrollHeight;
+
+        const travelDist = Math.max(480, h * 0.88);
+        const rawP = clamp(scrollY / travelDist);
+        const p = easeInOutCubic(rawP);
+
+        const distFromBottom = Math.max(0, docHeight - (scrollY + h));
+        const rawFooterP = clamp(1 - distFromBottom / Math.max(260, h * 0.42));
+        const footerP = easeInOutCubic(rawFooterP);
+
+        // Start position matches navbar top-left logo slot
+        const startX = w >= 1200 ? 75 : w >= 768 ? 56 : 28;
+        const startY = w >= 1200 ? 30 : w >= 768 ? 28 : 22;
+
+        // Docked bottom-center position
+        const centerX = w / 2 - 48;
+        const centerY = h - 80;
+
+        // Footer bottom-left slot coordinates
+        const gutter = Math.min(75, Math.max(24, w * 0.05));
+        const footerX = gutter + 26 - 48;
+        const footerY = h - Math.min(32, Math.max(20, h * 0.04)) - 42;
+
+        const midBump = Math.sin(rawP * Math.PI);
+        const dockX = startX + (centerX - startX) * p;
+        const dockY = startY + (centerY - startY) * p - midBump * Math.min(90, h * 0.14);
+
+        const targetX = dockX + (footerX - dockX) * footerP;
+        const targetY = dockY + (footerY - dockY) * footerP;
+        const targetScale = (1 + midBump * 0.72 + p * 0.2) * (1 - footerP * 0.35);
+
+        idleSpinCurrent += (idleSpinTarget - idleSpinCurrent) * 0.055;
+        const targetRotY = prefersReduced ? 0 : scrollY * 0.42 + idleSpinCurrent;
+        const targetRotX = prefersReduced ? 0 : Math.sin(scrollY * 0.008) * 10;
+        const targetMorph = clamp((rawP - 0.38) / 0.34);
+
+        if (!initialized) {
+          curX = targetX;
+          curY = targetY;
+          curScale = targetScale;
+          curRotY = targetRotY;
+          curRotX = targetRotX;
+          curMorph = targetMorph;
+          initialized = true;
+        } else {
+          // Silky frame-rate-independent damping
+          const posEase = 0.16;
+          const rotEase = 0.12;
+          curX = lerp(curX, targetX, posEase);
+          curY = lerp(curY, targetY, posEase);
+          curScale = lerp(curScale, targetScale, posEase);
+          curRotY = lerp(curRotY, targetRotY, rotEase);
+          curRotX = lerp(curRotX, targetRotX, rotEase);
+          curMorph = lerp(curMorph, targetMorph, 0.12);
+        }
+
+        // Pure GPU compositor transform (no left/top layout thrashing!)
+        dockEl.style.transform = `translate3d(${curX.toFixed(2)}px, ${curY.toFixed(2)}px, 0) scale(${curScale.toFixed(4)})`;
+
+        logoEl.style.transform = `scale(1.24) rotateX(${curRotX.toFixed(2)}deg) rotateY(${curRotY.toFixed(2)}deg)`;
+        logoEl.style.setProperty('--m-front', lerpColor([244, 242, 238], [132, 146, 255], curMorph));
+        logoEl.style.setProperty('--m-stroke', lerpColor([210, 218, 242], [190, 204, 255], curMorph));
+        logoEl.style.setProperty('--m-mid', lerpColor([138, 144, 168], [52, 66, 240], curMorph));
+        logoEl.style.setProperty('--m-back', lerpColor([86, 92, 118], [20, 30, 168], curMorph));
+
+        const nextMode: 'header' | 'docked' | 'footer' =
+          footerP > 0.65 ? 'footer' : rawP > 0.65 ? 'docked' : 'header';
+        if (nextMode !== dockModeRef.current) {
+          dockModeRef.current = nextMode;
+          setDockMode(nextMode);
+          if (nextMode !== 'docked') setQuickOpen(false);
+        }
+      }
+      rafId = requestAnimationFrame(frame);
+    };
+
+    // Paint initial slot position synchronously so the logo never flashes at (0,0) on handoff
+    frame();
+    return () => {
+      cancelAnimationFrame(rafId);
+      window.clearTimeout(firstSpin);
+      window.clearInterval(spinLoop);
+    };
+  }, [ready, drawerOpen]);
 
   const handleNavClick = (to: string, isAnchor?: boolean) => {
     setDrawerOpen(false);
@@ -79,58 +163,19 @@ export const Navbar: React.FC<{ ready?: boolean }> = ({ ready = true }) => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  // Smooth scroll flight progress:
-  // 0 → 1: top-left navbar → bottom-center floating dock
-  // footerP (0 → 1): bottom-center dock → bottom-left footer slot
-  const travelDist = Math.max(480, viewport.h * 0.88);
-  const rawP = clamp(scrollY / travelDist);
-  const p = easeInOutCubic(rawP);
-
-  const docHeight =
-    typeof document !== 'undefined' ? document.documentElement.scrollHeight : viewport.h * 2;
-  const distFromBottom = Math.max(0, docHeight - (scrollY + viewport.h));
-  const rawFooterP = clamp(1 - distFromBottom / Math.max(260, viewport.h * 0.42));
-  const footerP = easeInOutCubic(rawFooterP);
-
-  // Start position matches navbar padding
-  const startLeft = viewport.w >= 1200 ? 75 : viewport.w >= 768 ? 56 : 28;
-  const startTop = viewport.w >= 1200 ? 30 : viewport.w >= 768 ? 28 : 22;
-
-  const centerLeft = viewport.w / 2 - 48;
-  const centerTop = viewport.h - 80;
-
-  // Footer bottom-left slot coordinates
-  const footerLeft = Math.min(75, Math.max(24, document.documentElement.clientWidth * 0.05)) + 26 - 48;
-  const footerTop = viewport.h - Math.min(32, Math.max(20, viewport.h * 0.04)) - 42;
-
-  // Center-arc overshoot so logo swings dramatically through screen center mid-scroll
-  const midBump = Math.sin(rawP * Math.PI);
-  const dockLeft = startLeft + (centerLeft - startLeft) * p;
-  const dockTop = startTop + (centerTop - startTop) * p - midBump * Math.min(90, viewport.h * 0.14);
-
-  const logoLeft = dockLeft + (footerLeft - dockLeft) * footerP;
-  const logoTop = dockTop + (footerTop - dockTop) * footerP;
-  const logoScale = (1 + midBump * 0.85 + p * 0.25) * (1 - footerP * 0.35);
-
-  // Spin tied directly to scroll, plus idle spin at top-of-page, plus silver → periwinkle/cobalt color morph
-  const isAtTop = scrollY < 40;
-  const rotateY = isAtTop ? idleSpin : scrollY * 0.45;
-  const rotateX = isAtTop ? 0 : Math.sin(scrollY * 0.008) * 12;
-  const colorMorph = clamp((rawP - 0.38) / 0.34);
-
-  const isInFooter = footerP > 0.65;
-  const isDocked = rawP > 0.65 && !isInFooter;
-
   const handleLogoAction = () => {
-    if (isInFooter) {
+    if (dockMode === 'footer') {
       window.scrollTo({ top: 0, behavior: 'smooth' });
-    } else if (!isDocked) {
+    } else if (dockMode === 'header') {
       navigate('/');
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } else {
       setQuickOpen((prev) => !prev);
     }
   };
+
+  const isDocked = dockMode === 'docked';
+  const isInFooter = dockMode === 'footer';
 
   return (
     <>
@@ -220,16 +265,9 @@ export const Navbar: React.FC<{ ready?: boolean }> = ({ ready = true }) => {
         )}
       </AnimatePresence>
 
-      {/* Continuous Scroll-Choreographed 3D Monogram (hidden until loader handoff) */}
+      {/* GPU-composited Scroll-Choreographed 3D Monogram (hidden until loader handoff) */}
       {!drawerOpen && ready && (
-        <div
-          className="floating-logo-dock"
-          style={{
-            left: `${logoLeft}px`,
-            top: `${logoTop}px`,
-            transform: `scale(${logoScale})`,
-          }}
-        >
+        <div ref={dockRef} className="floating-logo-dock">
           <AnimatePresence>
             {isDocked && quickOpen && (
               <motion.span
@@ -261,10 +299,8 @@ export const Navbar: React.FC<{ ready?: boolean }> = ({ ready = true }) => {
           >
             <Monogram3D
               size="md"
-              morph={colorMorph}
-              rotateY={rotateY}
-              rotateX={rotateX}
-              smooth={isAtTop}
+              useCssVars
+              innerRef={logoRef}
             />
           </button>
         </div>

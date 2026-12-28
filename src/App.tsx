@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import Lenis from 'lenis';
@@ -15,6 +15,9 @@ const AppShell: React.FC = () => {
   const location = useLocation();
   const [ready, setReady] = useState(false);
   const [loaderDone, setLoaderDone] = useState(false);
+
+  const handleReveal = useCallback(() => setReady(true), []);
+  const handleLoaderComplete = useCallback(() => setLoaderDone(true), []);
 
   // Smooth scrolling via Lenis (respects reduced motion)
   useEffect(() => {
@@ -50,8 +53,8 @@ const AppShell: React.FC = () => {
 
       {!loaderDone && (
         <PageLoader
-          onReveal={() => setReady(true)}
-          onComplete={() => setLoaderDone(true)}
+          onReveal={handleReveal}
+          onComplete={handleLoaderComplete}
         />
       )}
 

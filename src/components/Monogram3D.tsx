@@ -6,16 +6,19 @@ interface Monogram3DProps {
   variant?: 'silver' | 'cobalt';
   /** 0 = pure metallic silver-white, 1 = vibrant cobalt/periwinkle */
   morph?: number;
+  /** When true, layer fills read from CSS vars (--m-front, --m-mid, --m-back, --m-stroke) for zero-rerender scroll morph */
+  useCssVars?: boolean;
   size?: 'sm' | 'md' | 'lg' | 'xl';
-  /** Enables silky CSS easing for discrete state transitions (loader flash & navbar idle spin) */
+  /** Enables silky CSS easing for discrete state transitions (loader flash) */
   smooth?: boolean;
+  innerRef?: React.Ref<HTMLDivElement>;
 }
 
 const LAYERS = 15;
 
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 const clamp = (v: number, min = 0, max = 1) => Math.max(min, Math.min(max, v));
-const lerpColor = (rgbA: [number, number, number], rgbB: [number, number, number], t: number) => {
+export const lerpColor = (rgbA: [number, number, number], rgbB: [number, number, number], t: number) => {
   const c = clamp(t);
   return `rgb(${Math.round(lerp(rgbA[0], rgbB[0], c))}, ${Math.round(
     lerp(rgbA[1], rgbB[1], c),
@@ -27,21 +30,24 @@ export const Monogram3D: React.FC<Monogram3DProps> = ({
   rotateX = 0,
   variant = 'silver',
   morph,
+  useCssVars = false,
   size = 'md',
   smooth = false,
+  innerRef,
 }) => {
   const scale = size === 'sm' ? 0.72 : size === 'lg' ? 1.65 : size === 'xl' ? 4.2 : 1.24;
   const m = clamp(morph !== undefined ? morph : variant === 'cobalt' ? 1 : 0);
 
-  // Silver-white → Periwinkle face, Slate-silver → Electric cobalt 3D side extrusion
-  const frontFill = lerpColor([244, 242, 238], [132, 146, 255], m);
-  const strokeFill = lerpColor([210, 218, 242], [190, 204, 255], m);
-  const midFill = lerpColor([138, 144, 168], [52, 66, 240], m);
-  const backFill = lerpColor([86, 92, 118], [20, 30, 168], m);
+  const frontFill = useCssVars ? 'var(--m-front, rgb(244, 242, 238))' : lerpColor([244, 242, 238], [132, 146, 255], m);
+  const strokeFill = useCssVars ? 'var(--m-stroke, rgb(210, 218, 242))' : lerpColor([210, 218, 242], [190, 204, 255], m);
+  const midFill = useCssVars ? 'var(--m-mid, rgb(138, 144, 168))' : lerpColor([138, 144, 168], [52, 66, 240], m);
+  const backFill = useCssVars ? 'var(--m-back, rgb(86, 92, 118))' : lerpColor([86, 92, 118], [20, 30, 168], m);
 
   return (
     <div
+      ref={innerRef}
       className="logo-3d"
+      data-base-scale={scale}
       style={{
         transform: `scale(${scale}) rotateX(${rotateX}deg) rotateY(${rotateY}deg)`,
         transition: smooth ? 'transform 1.45s cubic-bezier(0.22, 1, 0.36, 1)' : undefined,

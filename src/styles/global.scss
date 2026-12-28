@@ -580,16 +580,18 @@ button:hover .rolling-text__char-inner,
   }
 }
 
-// Floating 3D Logo + Quick Menu Dock (continuous scroll-driven flight)
+// Floating 3D Logo + Quick Menu Dock (GPU-composited translate3d flight)
 .floating-logo-dock {
   position: fixed;
+  top: 0;
+  left: 0;
   z-index: 880;
   pointer-events: auto;
   display: flex;
   flex-direction: column;
   align-items: center;
   transform-origin: center center;
-  will-change: left, top, transform;
+  will-change: transform;
 
   &__btn {
     position: relative;
@@ -1136,6 +1138,7 @@ button:hover .rolling-text__char-inner,
   }
   @media (max-width: 768px) {
     position: relative;
+    min-height: 0;
     padding: calc(var(--section-gap) / 2) var(--page-gutter) var(--section-gap);
     &__index { display: none; }
     &__item-title { font-size: 8.2vw; }
@@ -1241,12 +1244,16 @@ button:hover .rolling-text__char-inner,
 
   @media (max-width: 767px) {
     position: relative;
-    &__inner { min-height: auto; gap: 28px; }
+    &__inner {
+      min-height: auto;
+      padding: calc(var(--section-gap) / 2) var(--page-gutter) var(--section-gap);
+      gap: 28px;
+    }
     &__top-row { flex-direction: column; align-items: flex-start; }
     &__cta { font-size: min(25vw, 140px); }
     &__columns { grid-template-columns: 1fr 1fr; gap: 20px; }
     &__columns > div:first-child { grid-column: 1 / -1; }
-    &__bottom { flex-wrap: wrap-reverse; gap: 6px; }
+    &__bottom { flex-wrap: wrap-reverse; gap: 6px; padding-left: 64px; }
   }
 }
 
@@ -1406,8 +1413,9 @@ button:hover .rolling-text__char-inner,
 
 @media (max-width: 760px) {
   .about-approach, .about-tools > div:last-child { grid-template-columns: 1fr; }
-  .about-published { grid-template-columns: 1fr; gap: 26px; }
-  .about-approach h2 { margin-bottom: 36px; color: var(--accent-soft); }
+  .about-published { grid-template-columns: 1fr; gap: 26px; margin-top: 28px; padding-top: 28px; }
+  .about-approach h2 { margin-bottom: 24px; color: var(--accent-soft); }
+  .about-tools > div:last-child { margin-top: 28px; }
 }
 
 // Work Page
