@@ -314,6 +314,33 @@ h6 {
   }
 }
 
+// Quick 12-spoke radial route-change spinner
+.route-spinner {
+  position: fixed;
+  inset: 0;
+  z-index: 9500;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(45% 45% at 50% 50%, rgba(31, 48, 255, 0.16) 0%, rgba(10, 14, 42, 0.9) 70%);
+  backdrop-filter: blur(8px);
+  pointer-events: none;
+
+  &__svg {
+    animation: route-spin 0.85s steps(12, end) infinite;
+    filter: drop-shadow(0 0 18px rgba(31, 48, 255, 0.45));
+  }
+}
+
+@keyframes route-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
 // Page transition panel
 .page-panel {
   position: fixed;

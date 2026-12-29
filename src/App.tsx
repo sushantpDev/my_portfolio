@@ -4,6 +4,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import Lenis from 'lenis';
 import { CustomCursor } from './components/CustomCursor';
 import { PageLoader } from './components/PageLoader';
+import { RouteSpinner } from './components/RouteSpinner';
 import { Navbar } from './components/Navbar';
 import { Footer } from './components/Footer';
 import { Home } from './pages/Home';
@@ -57,6 +58,8 @@ const AppShell: React.FC = () => {
           onComplete={handleLoaderComplete}
         />
       )}
+
+      <RouteSpinner routeKey={location.pathname} enabled={loaderDone} />
 
       <div className="layout__page">
         <Navbar ready={ready} />
