@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200" role="img" aria-label="Lovely Professional University logo">
+  <defs>
+    <!-- Clip the radiating charcoal rays cleanly inside the inner orange circle -->
+    <clipPath id="lpu-inner-clip">
+      <circle cx="100" cy="100" r="69.5" />
+    </clipPath>
+
+    <!-- Upper arc (left -> top -> right) centered at r=80 inside 70..97.5 white band -->
+    <path id="lpu-top-arc" d="M 21,112 A 80,80 0 1,1 179,112" fill="none" />
+
+    <!-- Lower arc (left -> bottom -> right) pushed outward so text centers cleanly in band -->
+    <path id="lpu-bottom-arc" d="M 23,145 A 89,89 0 0,0 177,145" fill="none" />
+  </defs>
+
+  <!-- Outer crisp white circular seal -->
+  <circle cx="100" cy="100" r="97.5" fill="#ffffff" stroke="#111417" stroke-width="3" />
+
+  <!-- Inner vibrant LPU orange disc -->
+  <circle cx="100" cy="100" r="70" fill="#f37021" />
+
+  <!-- 4 radiating bold charcoal wedges fanning from bottom-left rim -->
+  <g clip-path="url(#lpu-inner-clip)" fill="#111417">
+    <polygon points="50,152 60,30 78,28" />
+    <polygon points="50,152 103,26 123,28" />
+    <polygon points="50,152 149,50 166,68" />
+    <polygon points="50,152 174,104 176,126" />
+    <polygon points="50,152 170,154 148,166" />
+  </g>
+
+  <!-- Inner ring border drawn crisp over clipped rays -->
+  <circle cx="100" cy="100" r="70" fill="none" stroke="#111417" stroke-width="3" />
+
+  <!-- Curved seal typography -->
+  <text
+    fill="#111417"
+    font-family="Inter, 'Segoe UI', Arial, sans-serif"
+    font-size="14"
+    font-weight="600"
+    letter-spacing="1.8"
+  >
+    <textPath href="#lpu-top-arc" startOffset="50%" text-anchor="middle">
+      LOVELY&#160;&#160;PROFESSIONAL&#160;&#160;UNIVERSITY
+    </textPath>
+  </text>
+
+  <text
+    fill="#111417"
+    font-family="Inter, 'Segoe UI', Arial, sans-serif"
+    font-size="14"
+    font-weight="600"
+    letter-spacing="1.5"
+  >
+    <textPath href="#lpu-bottom-arc" startOffset="50%" text-anchor="middle">
+      PUNJAB (INDIA)
+    </textPath>
+  </text>
+
+  <!-- Two separator dots on lower left & right -->
+  <circle cx="26" cy="133" r="3.4" fill="#111417" />
+  <circle cx="174" cy="133" r="3.4" fill="#111417" />
+</svg>

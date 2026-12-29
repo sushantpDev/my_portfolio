@@ -2,6 +2,7 @@ import workPulseImg from '../assets/work-pulse.jpg';
 import workAtelierImg from '../assets/work-atelier.jpg';
 import workOrbitImg from '../assets/work-orbit.jpg';
 import heroSilhouetteImg from '../assets/hero-silhouette.png';
+import lpuLogoImg from '../assets/lpu-logo.svg';
 
 export interface NavItem {
   label: string;
@@ -84,6 +85,7 @@ export const PORTFOLIO = {
   socials: [
     { label: 'LinkedIn', url: 'https://www.linkedin.com/in/sushantpraveen/' },
     { label: 'GitHub', url: github },
+    { label: 'Instagram', url: 'https://www.instagram.com/hey.sushant28/' },
   ],
 
   bio: {
@@ -283,6 +285,13 @@ export const PORTFOLIO = {
         copy: 'Shopify, Slack and Zoho People each have their own publishing requirements. I work through those requirements alongside the code, from the permissions requested during installation to the way the app handles incoming events.',
       },
     ],
+    education: {
+      degree: 'B.Tech in Computer Science & Engineering',
+      institution: 'Lovely Professional University (LPU)',
+      period: '2020 – 2024',
+      grade: 'CGPA 7.0 / 10',
+      logo: lpuLogoImg,
+    },
     toolkit: [
       { heading: 'Frontend', items: ['React & Next.js', 'TypeScript', 'JavaScript', 'HTML & CSS', 'Sass & Tailwind CSS', 'Framer Motion'] },
       { heading: 'Backend', items: ['Node.js & Express', 'Python', 'PostgreSQL', 'MongoDB', 'Redis', 'REST & GraphQL'] },
