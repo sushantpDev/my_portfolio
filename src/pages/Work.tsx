@@ -57,7 +57,7 @@ export function Work() {
       </section>
 
       <section className="work-wall" aria-labelledby="wall-title">
-        <h2 id="wall-title"><span className="heading-label">In the</span>Room with</h2>
+        <h2 id="wall-title">The developer behind it</h2>
         <ul aria-label="Employer, integrations and technical tools">
           {tiles.map(([name, Icon, color]) => (
             <li key={name}>
