@@ -1,4 +1,4 @@
-﻿import { motion, useReducedMotion } from 'framer-motion';
+import { motion, useReducedMotion } from 'framer-motion';
 import { ArrowUpRight } from 'lucide-react';
 import { SiShopify } from 'react-icons/si';
 import { integrations } from '../data/integrations';
