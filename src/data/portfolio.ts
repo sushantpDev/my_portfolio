@@ -1,7 +1,7 @@
 import workPulseImg from '../assets/work-pulse.jpg';
 import workAtelierImg from '../assets/work-atelier.jpg';
 import workOrbitImg from '../assets/work-orbit.jpg';
-import heroSilhouetteImg from '../assets/hero-silhouette.png';
+import heroSilhouetteImg from '../assets/hero-doodle.svg';
 import lpuLogoImg from '../assets/lpu-logo.svg';
 
 export interface NavItem {

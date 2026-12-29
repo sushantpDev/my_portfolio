@@ -1,4 +1,4 @@
-﻿import { useRef, type PointerEvent } from 'react';
+import { useRef, type PointerEvent } from 'react';
 import { motion, useMotionTemplate, useMotionValue, useSpring, useTransform } from 'framer-motion';
 import { PORTFOLIO } from '../data/portfolio';
 
@@ -25,23 +25,34 @@ export function HeroPortrait({ ready, reduced }: { ready: boolean; reduced: bool
     const rect = event.currentTarget.getBoundingClientRect();
     x.set(event.clientX - rect.left);
     y.set(event.clientY - rect.top);
-    const col = Math.floor(x.get() / rect.width * 256);
-    const row = Math.floor(y.get() / rect.height * 256);
+    const col = Math.floor((x.get() / rect.width) * 256);
+    const row = Math.floor((y.get() / rect.height) * 256);
     const alpha = mask.current?.data[4 * (row * 256 + col) + 3] ?? 0;
     radius.set(alpha > 40 ? rect.height * 0.32 : 0);
   }
 
   return (
-    <motion.div className="hero__visual" initial={reduced ? false : { opacity: 0, y: 40 }}
+    <motion.div
+      className="hero__visual"
+      initial={reduced ? false : { opacity: 0, y: 40 }}
       animate={ready ? { opacity: 1, y: 0 } : {}}
-      transition={reduced ? { duration: 0 } : { duration: 0.8, delay: 0.3, ease: [0.16, 1, 0.3, 1] }}>
-      <img src={PORTFOLIO.brand.heroImage} alt={PORTFOLIO.brand.name}
-        draggable={false} onLoad={e => sample(e.currentTarget)}
-        onPointerMove={move} onPointerLeave={() => radius.set(0)} />
+      transition={reduced ? { duration: 0 } : { duration: 0.8, delay: 0.3, ease: [0.16, 1, 0.3, 1] }}
+    >
+      <img
+        src={PORTFOLIO.brand.heroImage}
+        alt={PORTFOLIO.brand.fullName}
+        draggable={false}
+        onLoad={(e) => sample(e.currentTarget)}
+        onPointerMove={move}
+        onPointerLeave={() => radius.set(0)}
+      />
       <motion.div className="hero__reveal" style={{ clipPath }}>
-        <img src={PORTFOLIO.brand.heroImage} alt="" />
+        <img src={PORTFOLIO.brand.heroImage} alt="" draggable={false} />
       </motion.div>
-      <motion.div className="hero__ring" style={{ left: x, top: y, width: size, height: size, opacity }} />
+      <motion.div
+        className="hero__ring"
+        style={{ left: x, top: y, width: size, height: size, opacity }}
+      />
     </motion.div>
   );
 }
