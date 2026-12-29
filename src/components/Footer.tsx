@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { ArrowUp } from 'lucide-react';
+import { ArrowRight, ArrowUp } from 'lucide-react';
 import { PORTFOLIO } from '../data/portfolio';
 import { RollingText } from './RollingText';
 
@@ -35,7 +35,7 @@ export const Footer: React.FC = () => {
             <span className="muted-label">{PORTFOLIO.contact.nextPageEyebrow}</span>
             <Link to={nextLink.to} className="footer__next-link" data-cursor="OPEN">
               {nextLink.label}
-              <span aria-hidden="true">&rarr;</span>
+              <ArrowRight className="footer__arrow" strokeWidth={2.5} aria-hidden="true" />
             </Link>
           </div>
         </div>
@@ -82,7 +82,7 @@ export const Footer: React.FC = () => {
           </div>
 
           <button type="button" className="footer__back-top" onClick={scrollToTop}>
-            Back to top <ArrowUp size={16} />
+            Back to top <ArrowUp size={15} strokeWidth={2.4} aria-hidden="true" />
           </button>
         </div>
       </div>

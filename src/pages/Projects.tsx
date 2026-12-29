@@ -47,7 +47,7 @@ export function Projects() {
             <p>{summary}</p>
             <a href={url} target="_blank" rel="noreferrer" className="pill-btn"
               aria-label={login ? `View ${name} login` : `Visit ${name}`}>
-              {login ? 'View login' : 'Visit website'} <ArrowUpRight size={20} />
+              {login ? 'View login' : 'Visit website'} <ArrowUpRight size={20} strokeWidth={2.4} aria-hidden="true" />
             </a>
           </div>
           <img src={image} alt={`${name} ${login ? 'sign-in page' : 'homepage'}`}
@@ -65,7 +65,7 @@ export function Projects() {
                 {logo ? <img src={logo} alt="" /> : <SiShopify color="#96bf48" aria-hidden="true" />}
               </h3>
               <p>{summary}</p>
-              <span>{store} <ArrowUpRight size={18} /></span>
+              <span>{store} <ArrowUpRight size={18} strokeWidth={2.4} aria-hidden="true" /></span>
             </a>
           ))}
         </div>

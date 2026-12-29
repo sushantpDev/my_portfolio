@@ -88,14 +88,14 @@ export const PORTFOLIO = {
 
   bio: {
     eyebrow: '',
-    // Short, punchy ~26 words — fits cleanly in 4–5 wide lines like the reference
+    // Tightened to ~154 chars so it sits cleanly in 4 lines on desktop
     segments: [
-      { text: "I'm Sushant. I design " },
-      { text: 'sharp, expressive', highlight: true },
-      { text: ' interfaces and build the ' },
-      { text: 'systems', highlight: true },
-      { text: ' they run on. Full-stack craft for startups and teams that want ' },
-      { text: 'products built to last.', highlight: true },
+      { text: "I'm Sushant. I build " },
+      { text: 'full-stack web apps,', highlight: true },
+      { text: ' SaaS, and ' },
+      { text: 'published integrations', highlight: true },
+      { text: ' for Shopify, Slack & Zoho. Clean backends, sharp UIs, ' },
+      { text: 'built for production.', highlight: true },
     ],
     ctaLabel: 'MORE ABOUT ME',
     ctaTo: '/about',

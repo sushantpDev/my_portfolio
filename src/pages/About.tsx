@@ -53,7 +53,7 @@ export function About({ ready }: { ready: boolean }) {
           </div>
           <div>
             <p>{about.detail}</p>
-            <Link to="/work" className="display-link">View experience <ArrowRight size={20} /></Link>
+            <Link to="/work" className="display-link">View experience <ArrowRight size={20} strokeWidth={2.5} aria-hidden="true" /></Link>
           </div>
         </div>
       </section>

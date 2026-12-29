@@ -151,21 +151,21 @@ export const PageLoader: React.FC<PageLoaderProps> = ({ onReveal, onComplete }) 
         animate={
           isFlying
             ? {
-                left: target.left,
-                top: target.top,
-                x: '-50%',
-                y: '-50%',
-                scale: target.size,
-                opacity: 1,
-              }
+              left: target.left,
+              top: target.top,
+              x: '-50%',
+              y: '-50%',
+              scale: target.size,
+              opacity: 1,
+            }
             : {
-                left: '50%',
-                top: '50%',
-                x: '-50%',
-                y: '-50%',
-                scale: isCobalt ? target.baseScale * 1.04 : target.baseScale,
-                opacity: isCounting ? countingLogoOpacity : 1,
-              }
+              left: '50%',
+              top: '50%',
+              x: '-50%',
+              y: '-50%',
+              scale: isCobalt ? target.baseScale * 1.04 : target.baseScale,
+              opacity: isCounting ? countingLogoOpacity : 1,
+            }
         }
         transition={
           isFlying

@@ -216,7 +216,7 @@ export const Home: React.FC<{ ready: boolean }> = ({ ready }) => {
             <div className="statement__cta">
               <Link to={PORTFOLIO.bio.ctaTo} className="display-link" data-cursor="READ">
                 {PORTFOLIO.bio.ctaLabel}
-                <ArrowRight size={20} strokeWidth={2} />
+                <ArrowRight size={20} strokeWidth={2.5} aria-hidden="true" />
               </Link>
             </div>
           </div>
@@ -240,7 +240,7 @@ export const Home: React.FC<{ ready: boolean }> = ({ ready }) => {
         <div className="marquee-section__cta">
           <Link to={PORTFOLIO.partnersMarquee.ctaTo} className="pill-btn" data-cursor="EXPLORE">
             {PORTFOLIO.partnersMarquee.ctaLabel}
-            <ArrowRight size={20} strokeWidth={2} />
+            <ArrowRight size={20} strokeWidth={2.5} aria-hidden="true" />
           </Link>
         </div>
       </section>
